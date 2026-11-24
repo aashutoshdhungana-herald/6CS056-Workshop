@@ -1,0 +1,13 @@
+<x-layouts.app title="Course Details">
+    <h1>Course Details</h1>
+
+    <p><strong>ID:</strong> {{ $course->id }}</p>
+    <p><strong>Name:</strong> {{ $course->name }}</p>
+    <p><strong>Description:</strong> {{ $course->description }}</p>
+    <p><strong>Duration:</strong> {{ $course->duration }} Weeks</p>
+    <p><strong>Fee:</strong> Rs. {{ number_format($course->fee, 2) }}</p>
+    <p><strong>Difficulty:</strong> {{ ucfirst($course->difficulty) }}</p>
+
+    <a href="{{ route('courses.edit', $course) }}" class="btn">Edit Course</a>
+    <a href="{{ route('courses.index') }}">Back to Courses</a>
+</x-layouts.app>
