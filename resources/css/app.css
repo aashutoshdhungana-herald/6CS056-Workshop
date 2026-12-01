@@ -34,6 +34,15 @@ body {
     text-decoration: none;
     margin-left: 20px;
 }
+
+.navbar button {
+    color: #ffffff;
+    text-decoration: none;
+    margin-left: 20px;
+    outline: none;
+    border: none;
+    background: none;
+}
 .navbar .brand {
     font-weight: bold;
     font-size: 18px;

@@ -13,4 +13,9 @@ class Course extends Model
         "fee",
         "difficulty"
     ];
+
+    public function user()
+    {
+        return $this->hasOne(User::class);
+    }
 }

@@ -29,6 +29,17 @@ body {
     align-items: center;
 }
 
+.navbar form {
+    display: inline;
+}
+.navbar button {
+    color: #ffffff;
+    text-decoration: none;
+    margin-left: 20px;
+    outline: none;
+    border: none;
+    background: none;
+}
 .navbar a {
     color: #ffffff;
     text-decoration: none;
