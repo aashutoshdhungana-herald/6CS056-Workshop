@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Course\StoreCourseRequest;
 use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -17,7 +19,8 @@ class CourseController extends Controller
     {
         $user = Auth::user();
         $courses = $user->is_admin ? Course::latest()->get() : $user->courses()->latest()->get();
-        return view("courses.list", compact('courses'));
+
+        return view('courses.list', compact('courses'));
     }
 
     /**
@@ -25,7 +28,7 @@ class CourseController extends Controller
      */
     public function create()
     {
-        return view("courses.create");
+        return view('courses.create');
     }
 
     /**
@@ -35,7 +38,8 @@ class CourseController extends Controller
     {
         $user = Auth::user();
         $course = $user->courses()->create($request->validated());
-        return redirect()->route('courses.index')->with("success", "Course {$course->name} created successfully!");
+
+        return redirect()->route('courses.index')->with('success', "Course {$course->name} created successfully!");
     }
 
     /**
@@ -43,8 +47,9 @@ class CourseController extends Controller
      */
     public function show(Course $course)
     {
-        Gate::authorize("manage-courses");
-        return view("courses.detail", compact("course"));
+        Gate::authorize('manage-courses', $course);
+
+        return view('courses.detail', compact('course'));
     }
 
     /**
@@ -52,8 +57,9 @@ class CourseController extends Controller
      */
     public function edit(Course $course)
     {
-        Gate::authorize("manage-courses");
-        return view("courses.edit", compact("course"));
+        Gate::authorize('manage-courses', $course);
+
+        return view('courses.edit', compact('course'));
     }
 
     /**
@@ -61,9 +67,10 @@ class CourseController extends Controller
      */
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        Gate::authorize("manage-courses");
+        Gate::authorize('manage-courses', $course);
         $course->update($request->validated());
-        return redirect()->route('courses.show', $course)->with("success", "Course {$course->name} edited successfully!");
+
+        return redirect()->route('courses.show', $course)->with('success', "Course {$course->name} edited successfully!");
     }
 
     /**
@@ -71,8 +78,26 @@ class CourseController extends Controller
      */
     public function destroy(Course $course)
     {
-        Gate::authorize("manage-courses");
+        Gate::authorize('manage-courses', $course);
         $course->delete();
-        return redirect()->route('courses.index')->with("success", "Course {$course->name} deleted successfully!");
+
+        return redirect()->route('courses.index')->with('success', "Course {$course->name} deleted successfully!");
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $user = Auth::user();
+        $query = $user->is_admin ? Course::query() : $user->courses();
+
+        if ($search !== '') {
+            $query = $query
+                ->where('name', 'like', "%{$search}%");
+        }
+
+        return response()->json($query->latest()->get());
     }
 }
